@@ -5,6 +5,7 @@ export interface SpriteOptions {
   symbolId?: (name: string, filePath: string) => string;
   output?: string;
   virtualModule?: string;
+  typesOutput?: string | false;
   maxFileBytes?: number;
 }
 export interface IconMetadata {

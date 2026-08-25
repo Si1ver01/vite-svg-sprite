@@ -52,7 +52,7 @@ export async function buildSprite(
   }
   const markup = `<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>${icons.map((icon) => `<symbol id="${escapeXml(icon.symbolId)}"${icon.viewBox ? ` viewBox="${escapeXml(icon.viewBox)}"` : ''}>${icon.body}</symbol>`).join('')}</defs></svg>`;
   const iconNames = icons.map(({ name }) => name);
-  const declarations = `export type IconName = ${iconNames.length ? iconNames.map((name) => JSON.stringify(name)).join(' | ') : 'never'};\nexport declare const iconNames: readonly IconName[];\nexport declare const spriteUrl: string;\n`;
+  const declarations = `declare module 'virtual:vite-svg-sprite/types' {\n  interface IconNameMap {${iconNames.map((name) => `\n    ${JSON.stringify(name)}: true;`).join('')}\n  }\n}\n`;
   logger?.info('sprite-built', { iconCount: icons.length });
   return {
     markup,

@@ -1,4 +1,6 @@
 import { createFilter, type Plugin, type ResolvedConfig } from 'vite';
+import { writeFile } from 'node:fs/promises';
+import { resolve, relative } from 'node:path';
 import { glob } from 'tinyglobby';
 import { buildSprite } from '../core/build-sprite.js';
 import type { SpriteOptions, SpriteBuild } from '../core/types.js';
@@ -25,6 +27,19 @@ export function viteSvgSprite(options: SpriteOptions): Plugin {
       files.filter((file) => filter(file)),
       logger,
     );
+    if (config && options.typesOutput !== false) {
+      const output = resolve(
+        config.root,
+        options.typesOutput ?? 'vite-svg-sprite.generated.d.ts',
+      );
+      if (relative(config.root, output).startsWith('..'))
+        throw new Error('typesOutput must stay inside the Vite root');
+      await writeFile(output, build.declarations, 'utf8');
+      logger.debug('types-written', {
+        file: relative(config.root, output),
+        iconCount: build.iconNames.length,
+      });
+    }
   };
   return {
     name: 'vite-svg-sprite',
@@ -57,7 +72,8 @@ export function viteSvgSprite(options: SpriteOptions): Plugin {
     load(id) {
       if (id === RESOLVED_ID)
         return `export const spriteUrl = ${JSON.stringify(`${config?.base ?? '/'}${options.output ?? 'sprite.svg'}`)}; export const iconNames = ${JSON.stringify(build.iconNames)};`;
-      if (id === `${RESOLVED_ID}/types`) return build.declarations;
+      if (id === `${RESOLVED_ID}/types`)
+        return `export const iconNames = ${JSON.stringify(build.iconNames)}; export const spriteUrl = ${JSON.stringify(`${config?.base ?? '/'}${options.output ?? 'sprite.svg'}`)};`;
     },
     async generateBundle() {
       this.emitFile({

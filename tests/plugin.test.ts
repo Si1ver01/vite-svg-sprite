@@ -1,4 +1,11 @@
-import { mkdir, mkdtemp, realpath, unlink, writeFile } from 'node:fs/promises';
+import {
+  mkdir,
+  mkdtemp,
+  readFile,
+  realpath,
+  unlink,
+  writeFile,
+} from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -49,6 +56,9 @@ describe('viteSvgSprite', () => {
       plugins: [viteSvgSprite(options)],
       build: { write: false },
     });
+    expect(
+      await readFile(join(root, 'vite-svg-sprite.generated.d.ts'), 'utf8'),
+    ).toContain('"star": true');
     const devPlugin = viteSvgSprite(options) as any;
     await devPlugin.buildStart.call({});
     let middleware: any;
