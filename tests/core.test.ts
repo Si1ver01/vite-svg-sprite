@@ -26,6 +26,12 @@ describe('sprite core', () => {
         'external.svg',
       ),
     ).toThrowError(/Unsafe/);
+    expect(() =>
+      normalizeSvg(
+        '<svg><path style="fill:url(https://example.com/fill)"/></svg>',
+        'style.svg',
+      ),
+    ).toThrowError(/Unsafe/);
     const { buildSprite } = await import('../src/core/build-sprite.js');
     const root = await mkdtemp(join(tmpdir(), 'svg-limit-'));
     const file = join(root, 'large.svg');

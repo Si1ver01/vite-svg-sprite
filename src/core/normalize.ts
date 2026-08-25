@@ -10,9 +10,14 @@ export function normalizeSvg(
       filePath,
     );
   if (
-    /<(?:script|foreignObject)\b/i.test(source) ||
+    /<(?:script|foreignObject|iframe|object|embed|audio|video)\b/i.test(
+      source,
+    ) ||
     /\son[a-z]+\s*=/i.test(source) ||
-    /(?:href|xlink:href)\s*=\s*["'](?:https?:|javascript:|data:)/i.test(source)
+    /(?:href|xlink:href)\s*=\s*["'](?:https?:|javascript:|data:)/i.test(
+      source,
+    ) ||
+    /url\(\s*["']?(?:https?:|javascript:|data:)/i.test(source)
   )
     throw new SpriteDiagnostic(
       'UNSAFE_SVG',
